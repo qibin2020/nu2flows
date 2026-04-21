@@ -6,11 +6,12 @@ train_conf:
   lep_kins: px,py,pz,log_energy
   jet_kins: px,py,pz,log_energy
   nu_kins: px,py,pz
+  apply_paper_cuts: True  # paper §III: ≥2 b-tagged jets + truth-matched (matchability==3)
   file_list:
-  - events_1_selected.h5
-  - events_2_selected.h5
-  - events_3_selected.h5
-  - events_4_selected.h5
+  - train_1.h5
+  - train_2.h5
+  - train_3.h5
+  - train_4.h5
 
 test_conf:
   data_dir: ${paths.data_dir}
@@ -18,12 +19,13 @@ test_conf:
   lep_kins: ${..train_conf.lep_kins}
   jet_kins: ${..train_conf.jet_kins}
   nu_kins: ${..train_conf.nu_kins}
+  apply_paper_cuts: False   # run predict on all events; plot_mW.py/plot_fig2.py apply cuts
   file_list:
-  - events_1_selected.h5
+  - test.h5
 
 loader_conf:
   pin_memory: True
   batch_size: 2048
-  num_workers: 2
+  num_workers: 8
 
 val_frac: 0.1

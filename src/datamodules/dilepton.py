@@ -29,6 +29,7 @@ class H5Dataset(Dataset):
         lep_kins: str | list = "px,py,pz,log_energy",
         jet_kins: str | list = "px,py,pz,log_energy",
         nu_kins: str | list = "px,py,pz",
+        apply_paper_cuts: bool = False,
     ) -> None:
         """
         Parameters
@@ -74,6 +75,7 @@ class H5Dataset(Dataset):
         self.lep = []
         self.jet = []
         self.nu = []
+        cut_mask = []  # per-event mask for paper selection cuts
         for file in self.file_list:
             log.info(file.name)
             with h5py.File(file, "r") as f:
@@ -92,12 +94,30 @@ class H5Dataset(Dataset):
                 self.lep_vars = table["leptons"].dtype.names
                 self.jet_vars = table["jets"].dtype.names
                 self.nu_vars = table["neutrinos"].dtype.names
+                # Paper §III event selection: ≥2 b-tagged jets + fully truth-matched
+                # (paper: "Events where multiple partons are matched to the same
+                # jet are removed" → matchability==3 retains only fully matched).
+                mb = table["matchability"][:npf]
+                nb = table["nbjets"][:npf]
+                cut_mask.append((mb == 3) & (nb >= 2))
         self.misc = np.vstack(self.misc).astype(np.float32)
         self.met = np.vstack(self.met).astype(np.float32)
         self.lep = np.vstack(self.lep).astype(np.float32)
         self.jet = np.vstack(self.jet).astype(np.float32)
         self.nu = np.vstack(self.nu).astype(np.float32)
-        log.info(f"{len(self.met)} events loaded")
+        cut_mask = np.concatenate(cut_mask)
+        log.info(f"{len(self.met)} events loaded (before cuts)")
+        if apply_paper_cuts:
+            n_pre = len(self.met)
+            self.misc = self.misc[cut_mask]
+            self.met = self.met[cut_mask]
+            self.lep = self.lep[cut_mask]
+            self.jet = self.jet[cut_mask]
+            self.nu = self.nu[cut_mask]
+            log.info(
+                f"applied paper cuts (matchability==3 & nbjets>=2): "
+                f"{n_pre} -> {len(self.met)} events ({100*len(self.met)/n_pre:.1f}%)"
+            )
 
         # Jets need to be padded so create a mask
         self.jet_mask = ~np.all(self.jet == 0, axis=-1)

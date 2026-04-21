@@ -1,7 +1,7 @@
 wandb:
   _target_: pytorch_lightning.loggers.wandb.WandbLogger
-  entity: mleigh
-  offline: False
+  entity: null
+  offline: True
   id: null
   log_model: False
   project: ${project_name}

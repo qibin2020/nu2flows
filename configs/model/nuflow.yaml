@@ -3,44 +3,49 @@ _target_: src.models.nuflows.NuFlows
 embed_config:
   hddn_dim: 256
   num_blocks: 1
+  act_h: lrlu       # LeakyReLU per arXiv:2307.02405 §II.A
+  nrm: layer        # LayerNorm per paper
 
 transformer_config:
   dim: 128
   encoder_config:
-    num_layers: 4
+    num_layers: 3
     layer_config:
-      num_heads: 8
+      num_heads: 16
       do_self_attn: True
+      simple_ffn: True   # Plain Linear→LeakyReLU→Linear FFN (paper spec) instead of SwiGLU
   classattention_config:
     num_layers: 2
     layer_config:
-      num_heads: 8
+      num_heads: 16
+      simple_ffn: True
 
 flow_config:
-  num_stacks: 8
-  mlp_width: 128
+  num_stacks: 10
+  mlp_width: 256         # Paper: "single hidden layer with 256 neurons"
   mlp_depth: 1
-  mlp_act: silu
+  mlp_act: lrlu          # Paper: LeakyReLU
   tail_bound: 4.0
   dropout: 0
-  num_bins: 8
+  num_bins: 10
   flow_type: coupling
   do_lu: True # Waiting on normflows to approve PR otherwise it wont work with onnx
   init_identity: True
+  use_simple_mlp: True   # Plain 1-hidden-layer MLP (paper spec) instead of ResidualNet
 
 # Full configuration for the model optimizer
 optimizer:
   _target_: torch.optim.AdamW
   _partial_: true
   lr: 1.0e-3
-  weight_decay: 1.0e-3
+  weight_decay: 1.0e-4
 
 # Config dicts to pass to utils and pytorch lightning
 sched_config:
   mltools:
     # name: warmup
     name: cyclicwithwarmup
-    epochs_per_cycle: 30
+    epochs_per_cycle: 50
 
   lightning:
     monitor: valid/total_loss
