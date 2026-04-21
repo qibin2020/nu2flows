@@ -1,0 +1,123 @@
+seed: 12345
+project_name: nuflows
+network_name: fig4a_v2_fp32_cuts
+ckpt_path: null
+precision: medium
+full_resume: false
+trainer:
+  _target_: pytorch_lightning.Trainer
+  min_epochs: 1
+  max_epochs: 100
+  enable_progress_bar: true
+  accelerator: auto
+  devices: 4
+  strategy: ddp
+  precision: 32
+  check_val_every_n_epoch: 1
+  gradient_clip_val: 10
+  default_root_dir: ${paths.output_dir}
+model:
+  _target_: src.models.nuflows.NuFlows
+  embed_config:
+    hddn_dim: 256
+    num_blocks: 1
+    act_h: lrlu
+    nrm: layer
+  transformer_config:
+    dim: 128
+    encoder_config:
+      num_layers: 3
+      layer_config:
+        num_heads: 16
+        do_self_attn: true
+        simple_ffn: true
+    classattention_config:
+      num_layers: 2
+      layer_config:
+        num_heads: 16
+        simple_ffn: true
+  flow_config:
+    num_stacks: 10
+    mlp_width: 256
+    mlp_depth: 1
+    mlp_act: lrlu
+    tail_bound: 4.0
+    dropout: 0
+    num_bins: 10
+    flow_type: coupling
+    do_lu: true
+    init_identity: true
+    use_simple_mlp: true
+  optimizer:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 0.001
+    weight_decay: 0.0001
+  sched_config:
+    mltools:
+      name: cyclicwithwarmup
+      epochs_per_cycle: 50
+    lightning:
+      monitor: valid/total_loss
+      interval: step
+      frequency: 1
+datamodule:
+  _target_: src.datamodules.dilepton.H5DataModule
+  train_conf:
+    data_dir: ${paths.data_dir}
+    met_kins: px,py
+    lep_kins: px,py,pz,log_energy
+    jet_kins: px,py,pz,log_energy
+    nu_kins: px,py,pz
+    apply_paper_cuts: true
+    file_list:
+    - train_1.h5
+    - train_2.h5
+    - train_3.h5
+    - train_4.h5
+  test_conf:
+    data_dir: ${paths.data_dir}
+    met_kins: ${..train_conf.met_kins}
+    lep_kins: ${..train_conf.lep_kins}
+    jet_kins: ${..train_conf.jet_kins}
+    nu_kins: ${..train_conf.nu_kins}
+    apply_paper_cuts: false
+    file_list:
+    - test.h5
+  loader_conf:
+    pin_memory: true
+    batch_size: 2048
+    num_workers: 8
+  val_frac: 0.1
+loggers:
+  wandb:
+    _target_: pytorch_lightning.loggers.wandb.WandbLogger
+    entity: null
+    offline: true
+    id: null
+    log_model: false
+    project: ${project_name}
+    name: ${network_name}
+    save_dir: ${paths.full_path}
+paths:
+  data_dir: /pscratch/sd/b/binus/Playground/AI_nu2flow/data/
+  output_dir: ${oc.env:PROJECT_ROOT}
+  root_dir: ${oc.env:PROJECT_ROOT}
+  full_path: ${paths.output_dir}/${project_name}/${network_name}/
+callbacks:
+  model_checkpoint:
+    _target_: pytorch_lightning.callbacks.ModelCheckpoint
+    dirpath: ${paths.full_path}/checkpoints
+    filename: best_{epoch:03d}
+    monitor: valid/total_loss
+    mode: min
+    save_last: true
+    auto_insert_metric_name: false
+  early_stopping:
+    _target_: pytorch_lightning.callbacks.EarlyStopping
+    monitor: valid/total_loss
+    mode: min
+    patience: 300
+  lr_monitor:
+    _target_: pytorch_lightning.callbacks.LearningRateMonitor
+    logging_interval: step

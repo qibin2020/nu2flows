@@ -1,0 +1,242 @@
+[2026-04-20 17:47:07,952][__main__][INFO] - Setting up full job config
+[2026-04-20 17:47:07,983][__main__][INFO] - Setting seed to: 12345
+[2026-04-20 17:47:07,986][__main__][INFO] - Setting matrix precision to: medium
+[2026-04-20 17:47:07,987][__main__][INFO] - Instantiating the data module
+[2026-04-20 17:47:08,037][src.datamodules.dilepton][INFO] - loading 2 events from each files...
+[2026-04-20 17:47:08,037][src.datamodules.dilepton][INFO] - test.h5
+[2026-04-20 17:47:08,042][src.datamodules.dilepton][INFO] - 2 events loaded (before cuts)
+[2026-04-20 17:47:08,043][src.datamodules.dilepton][INFO] - converting data to specified coordinates...
+[2026-04-20 17:47:08,043][__main__][INFO] - Instantiating the model
+[2026-04-20 17:47:08,145][__main__][INFO] - Instantiating all callbacks
+[2026-04-20 17:47:08,145][mltools.mltools.hydra_utils][INFO] - Instantiating <pytorch_lightning.callbacks.ModelCheckpoint>
+[2026-04-20 17:47:08,151][mltools.mltools.hydra_utils][INFO] - Instantiating <pytorch_lightning.callbacks.EarlyStopping>
+[2026-04-20 17:47:08,151][mltools.mltools.hydra_utils][INFO] - Instantiating <pytorch_lightning.callbacks.LearningRateMonitor>
+[2026-04-20 17:47:08,152][__main__][INFO] - Instantiating the loggers
+[2026-04-20 17:47:08,152][mltools.mltools.hydra_utils][INFO] - Instantiating <pytorch_lightning.loggers.wandb.WandbLogger>
+[2026-04-20 17:47:08,155][__main__][INFO] - Instantiating the trainer
+[2026-04-20 17:47:08,222][__main__][INFO] - Logging all hyperparameters
+[2026-04-20 17:47:08,840][__main__][INFO] - Saving config so job can be resumed
+[2026-04-20 17:47:08,853][__main__][INFO] - NuFlows(
+  (transformer): TransformerVectorEncoder(
+    (encoder): Transformer(
+      (layers): ModuleList(
+        (0-2): 3 x EncoderBlock(
+          (attn): PreNormScaledResidual(
+            (norm): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (fn): Attention(
+              (attn_in): Linear(in_features=128, out_features=384, bias=True)
+              (attn_out): Linear(in_features=128, out_features=128, bias=True)
+            )
+            (ls): LayerScale()
+          )
+          (ff): PreNormScaledResidual(
+            (norm): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (fn): PlainFFN(
+              (lin1): Linear(in_features=128, out_features=256, bias=True)
+              (lin2): Linear(in_features=256, out_features=128, bias=True)
+              (drop): Dropout(p=0, inplace=False)
+            )
+            (ls): LayerScale()
+          )
+        )
+      )
+    )
+    (pool): ClassAttentionPooling(
+      (layers): ModuleList(
+        (0-1): 2 x EncoderBlock(
+          (attn): PreNormScaledResidual(
+            (norm): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (fn): Attention(
+              (attn_in): ModuleList(
+                (0): Linear(in_features=128, out_features=128, bias=True)
+                (1): Linear(in_features=128, out_features=256, bias=True)
+              )
+              (attn_out): Linear(in_features=128, out_features=128, bias=True)
+            )
+            (ls): LayerScale()
+          )
+          (ff): PreNormScaledResidual(
+            (norm): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (fn): PlainFFN(
+              (lin1): Linear(in_features=128, out_features=256, bias=True)
+              (lin2): Linear(in_features=256, out_features=128, bias=True)
+              (drop): Dropout(p=0, inplace=False)
+            )
+            (ls): LayerScale()
+          )
+        )
+      )
+    )
+  )
+  (misc_norm): IterativeNormLayer([1, 2])
+  (misc_mlp): 
+    (inp): 2->Linear->LeakyReLU->LayerNorm->256
+    (out): 256->Linear->128
+  (met_norm): IterativeNormLayer([1, 2])
+  (met_mlp): 
+    (inp): 2->Linear->LeakyReLU->LayerNorm->256
+    (out): 256->Linear->128
+  (leptons_norm): IterativeNormLayer([1, 6])
+  (leptons_mlp): 
+    (inp): 6->Linear->LeakyReLU->LayerNorm->256
+    (out): 256->Linear->128
+  (jets_norm): IterativeNormLayer([1, 5])
+  (jets_mlp): 
+    (inp): 5->Linear->LeakyReLU->LayerNorm->256
+    (out): 256->Linear->128
+  (target_norm): IterativeNormLayer([1, 6])
+  (flow): ConditionalNormalizingFlow(
+    (q0): DiagGaussian()
+    (flows): ModuleList(
+      (0): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (1): LULinear(
+        (linear): _LULinear()
+      )
+      (2): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (3): LULinear(
+        (linear): _LULinear()
+      )
+      (4): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (5): LULinear(
+        (linear): _LULinear()
+      )
+      (6): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (7): LULinear(
+        (linear): _LULinear()
+      )
+      (8): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (9): LULinear(
+        (linear): _LULinear()
+      )
+      (10): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (11): LULinear(
+        (linear): _LULinear()
+      )
+      (12): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (13): LULinear(
+        (linear): _LULinear()
+      )
+      (14): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (15): LULinear(
+        (linear): _LULinear()
+      )
+      (16): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (17): LULinear(
+        (linear): _LULinear()
+      )
+      (18): CoupledRationalQuadraticSpline(
+        (prqct): PiecewiseRationalQuadraticCoupling(
+          (transform_net): _PlainCouplingNet(
+            (hidden): Linear(in_features=131, out_features=256, bias=True)
+            (act): LeakyReLU(negative_slope=0.01)
+            (drop): Dropout(p=0, inplace=False)
+            (final_layer): Linear(in_features=256, out_features=87, bias=True)
+          )
+          (unconditional_transform): PiecewiseRationalQuadraticCDF()
+        )
+      )
+      (19): LULinear(
+        (linear): _LULinear()
+      )
+    )
+  )
+)
+[2026-04-20 17:47:08,855][__main__][INFO] - Starting training!
+[2026-04-20 17:47:18,246][src.datamodules.dilepton][INFO] - loading None events from each files...
+[2026-04-20 17:47:18,246][src.datamodules.dilepton][INFO] - train_1.h5
+[2026-04-20 17:47:18,373][src.datamodules.dilepton][INFO] - train_2.h5
+[2026-04-20 17:47:18,490][src.datamodules.dilepton][INFO] - train_3.h5
+[2026-04-20 17:47:18,596][src.datamodules.dilepton][INFO] - train_4.h5
+[2026-04-20 17:47:18,982][src.datamodules.dilepton][INFO] - 940605 events loaded (before cuts)
+[2026-04-20 17:47:19,080][src.datamodules.dilepton][INFO] - applied paper cuts (matchability==3 & nbjets>=2): 940605 -> 345988 events (36.8%)
+[2026-04-20 17:47:19,172][src.datamodules.dilepton][INFO] - converting data to specified coordinates...
